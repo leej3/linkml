@@ -325,6 +325,139 @@ SKOS = CurieNamespace('skos', 'http://www.w3.org/2004/02/skos/core#')
 WGS = CurieNamespace('wgs', 'http://www.w3.org/2003/01/geo/wgs84_pos')
 XSD = CurieNamespace('xsd', 'http://www.w3.org/2001/XMLSchema#')
 DEFAULT_ = BIOLINK
+_TYPE_DESIGNATOR_PREFIXES = {
+    'AGRKB': 'https://www.alliancegenome.org/',
+    'AspGD': 'http://www.aspergillusgenome.org/cgi-bin/locus.pl?dbid=',
+    'CAID': 'http://reg.clinicalgenome.org/redmine/projects/registry/genboree_registry/by_caid?caid=',
+    'CHADO': 'http://gmod.org/wiki/Chado/',
+    'CHEMBL.MECHANISM': 'https://www.ebi.ac.uk/chembl/mechanism/inspect/',
+    'CID': 'http://pubchem.ncbi.nlm.nih.gov/compound/',
+    'CLINVAR': 'http://identifiers.org/clinvar',
+    'COAR_RESOURCE': 'http://purl.org/coar/resource_type/',
+    'COG': 'https://www.ncbi.nlm.nih.gov/research/cog-project/',
+    'CPT': 'https://www.ama-assn.org/practice-management/cpt/',
+    'CTD': 'http://ctdbase.org/',
+    'CTD.CHEMICAL': 'http://ctdbase.org/detail.go?type=chem&acc=',
+    'CTD.DISEASE': 'http://ctdbase.org/detail.go?type=disease&db=MESH&acc=',
+    'CTD.GENE': 'http://ctdbase.org/detail.go?type=gene&acc=',
+    'ChemBank': 'http://chembank.broadinstitute.org/chemistry/viewMolecule.htm?cbid=',
+    'ComplexPortal': 'https://www.ebi.ac.uk/complexportal/complex/',
+    'DGIdb': 'https://www.dgidb.org/interaction_types',
+    'DOID-PROPERTY': 'http://purl.obolibrary.org/obo/doid#',
+    'DrugCentral': 'http://drugcentral.org/drugcard/',
+    'ECTO': 'http://purl.obolibrary.org/obo/ECTO_',
+    'EDAM-DATA': 'http://edamontology.org/data_',
+    'EDAM-FORMAT': 'http://edamontology.org/format_',
+    'EDAM-OPERATION': 'http://edamontology.org/operation_',
+    'EDAM-TOPIC': 'http://edamontology.org/topic_',
+    'EFO': 'http://www.ebi.ac.uk/efo/EFO_',
+    'ExO': 'http://purl.obolibrary.org/obo/ExO_',
+    'FYECO': 'https://www.pombase.org/term/',
+    'FYPO': 'http://purl.obolibrary.org/obo/FYPO_',
+    'GOP': 'http://purl.obolibrary.org/obo/go#',
+    'GOREL': 'http://purl.obolibrary.org/obo/GOREL_',
+    'GSID': 'https://scholar.google.com/citations?user=',
+    'GTEx': 'https://www.gtexportal.org/home/gene/',
+    'GTOPDB': 'https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=',
+    'HANCESTRO': 'http://www.ebi.ac.uk/ancestro/ancestro_',
+    'HCPCS': 'http://purl.bioontology.org/ontology/HCPCS/',
+    'HsapDv': 'http://purl.obolibrary.org/obo/HsapDv_',
+    'ICD10': 'https://icd.codes/icd9cm/',
+    'ICD9': 'http://translator.ncats.nih.gov/ICD9_',
+    'INO': 'http://purl.obolibrary.org/obo/INO_',
+    'KEGG': 'http://www.kegg.jp/entry/',
+    'KEGG.BRITE': 'https://bioregistry.io/kegg.brite:',
+    'KEGG.GENES': 'https://bioregistry.io/kegg.genes:bsu:',
+    'KEGG.PATHWAY': 'https://bioregistry.io/kegg.pathway:',
+    'KEGG.RCLASS': 'https://www.genome.jp/dbget-bin/www_bget?rc:',
+    'LOINC': 'http://loinc.org/rdf/',
+    'MAXO': 'http://purl.obolibrary.org/obo/MAXO_',
+    'MESH': 'http://id.nlm.nih.gov/mesh/',
+    'METANETX.REACTION': 'https://www.metanetx.org/equa_info/',
+    'MI': 'http://purl.obolibrary.org/obo/MI_',
+    'MSigDB': 'https://www.gsea-msigdb.org/gsea/msigdb/',
+    'MmusDv': 'http://purl.obolibrary.org/obo/MMUSDV_',
+    'NBO-PROPERTY': 'http://purl.obolibrary.org/obo/nbo#',
+    'NCBIGene': 'http://identifiers.org/ncbigene/',
+    'NCIT-OBO': 'http://purl.obolibrary.org/obo/ncit#',
+    'NDDF': 'http://purl.bioontology.org/ontology/NDDF/',
+    'NLMID': 'https://www.ncbi.nlm.nih.gov/nlmcatalog/?term=',
+    'OBAN': 'http://purl.org/oban/',
+    'OMIM.PS': 'https://www.omim.org/phenotypicSeries/',
+    'ORCID': 'https://orcid.org/',
+    'PANTHER.FAMILY': 'http://www.pantherdb.org/panther/family.do?clsAccession=',
+    'PHARMGKB.DISEASE': 'https://www.pharmgkb.org/disease/',
+    'PHARMGKB.DRUG': 'https://www.pharmgkb.org/chemical/',
+    'PHARMGKB.GENE': 'https://www.pharmgkb.org/gene/',
+    'PHARMGKB.PATHWAYS': 'https://www.pharmgkb.org/pathway/',
+    'PHARMGKB.VARIANT': 'https://www.pharmgkb.org/variant/',
+    'PHAROS': 'http://pharos.nih.gov',
+    'PMC': 'http://europepmc.org/articles/PMC',
+    'PathWhiz': 'http://smpdb.ca/pathways/#',
+    'PomBase': 'https://www.pombase.org/gene/',
+    'REPODB': 'http://apps.chiragjpgroup.org/repoDB/',
+    'RO': 'http://purl.obolibrary.org/obo/RO_',
+    'RXCUI': 'https://mor.nlm.nih.gov/RxNav/search?searchBy=RXCUI&searchTerm=',
+    'RXNORM': 'http://purl.bioontology.org/ontology/RXNORM/',
+    'ResearchID': 'https://publons.com/researcher/',
+    'SEED.REACTION': 'https://modelseed.org/biochem/reactions/',
+    'SEMMEDDB': 'https://skr3.nlm.nih.gov/SemMedDB',
+    'SIO': 'http://semanticscience.org/resource/SIO_',
+    'SNOMEDCT': 'http://snomed.info/id/',
+    'SPDI': 'https://api.ncbi.nlm.nih.gov/variation/v0/spdi/',
+    'STY': 'http://purl.bioontology.org/ontology/STY/',
+    'ScopusID': 'https://www.scopus.com/authid/detail.uri?authorId=',
+    'UBERGRAPH': 'http://translator.renci.org/ubergraph-axioms.ofn#',
+    'UBERON_CORE': 'http://purl.obolibrary.org/obo/uberon/core#',
+    'UBERON_NONAMESPACE': 'http://purl.obolibrary.org/obo/core#',
+    'UMLSSG': 'https://lhncbc.nlm.nih.gov/semanticnetwork/download/sg_archive/SemGroups-v04.txt',
+    'UNIPROT.ISOFORM': 'http://purl.uniprot.org/isoforms/',
+    'UO-PROPERTY': 'http://purl.obolibrary.org/obo/uo#',
+    'UniProtKB': 'http://purl.uniprot.org/uniprot/',
+    'VANDF': 'https://www.nlm.nih.gov/research/umls/sourcereleasedocs/current/VANDF/',
+    'VMC': 'https://github.com/ga4gh/vr-spec/',
+    'WBVocab': 'http://bio2rdf.org/wormbase_vocabulary',
+    'WBbt': 'http://purl.obolibrary.org/obo/WBbt_',
+    'WBls': 'http://purl.obolibrary.org/obo/WBls_',
+    'WIKIDATA': 'https://www.wikidata.org/entity/',
+    'WIKIDATA_PROPERTY': 'https://www.wikidata.org/prop/',
+    'XPO': 'http://purl.obolibrary.org/obo/XPO_',
+    'Xenbase': 'http://www.xenbase.org/gene/showgene.do?method=display&geneId=',
+    'apollo': 'https://github.com/GMOD/Apollo',
+    'biolink': 'https://w3id.org/biolink/vocab/',
+    'bioschemas': 'https://bioschemas.org/',
+    'dcat': 'http://www.w3.org/ns/dcat#',
+    'dcid': 'https://datacommons.org/browser/',
+    'dct': 'http://purl.org/dc/terms/',
+    'doi': 'https://doi.org/',
+    'fabio': 'http://purl.org/spar/fabio/',
+    'foaf': 'http://xmlns.com/foaf/0.1/',
+    'foodb.compound': 'http://foodb.ca/compounds/',
+    'foodb.food': 'http://foodb.ca/foods/',
+    'gff3': 'https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md#',
+    'gpi': 'https://github.com/geneontology/go-annotation/blob/master/specs/gpad-gpi-2-0.md#',
+    'gtpo': 'https://rdf.guidetopharmacology.org/ns/gtpo#',
+    'interpro': 'https://www.ebi.ac.uk/interpro/entry/',
+    'isbn': 'https://www.isbn-international.org/identifier/',
+    'isni': 'https://isni.org/isni/',
+    'issn': 'https://portal.issn.org/resource/ISSN/',
+    'linkml': 'https://w3id.org/linkml/',
+    'medgen': 'https://www.ncbi.nlm.nih.gov/medgen/',
+    'metacyc.reaction': 'http://identifiers.org/metacyc.reaction:',
+    'mirbase': 'http://identifiers.org/mirbase',
+    'mmmp.biomaps': 'https://bioregistry.io/mmmp.biomaps:',
+    'ncats.bioplanet': 'https://tripod.nih.gov/bioplanet/detail.jsp?pid=',
+    'ncats.drug': 'https://drugs.ncats.io/drug/',
+    'orphanet': 'http://www.orpha.net/ORDO/Orphanet_',
+    'os': 'https://github.com/cmungall/owlstar/blob/master/owlstar.ttl',
+    'pav': 'http://purl.org/pav/',
+    'prov': 'http://www.w3.org/ns/prov#',
+    'qud': 'http://qudt.org/1.1/schema/qudt#',
+    'schema': 'http://schema.org/',
+    'shex': 'http://www.w3.org/ns/shex#',
+    'wgs': 'http://www.w3.org/2003/01/geo/wgs84_pos',
+    'xsd': 'http://www.w3.org/2001/XMLSchema#',
+}
 
 
 # Types
@@ -1752,13 +1885,17 @@ class Entity(YAMLRoot):
                 target_cls = cls._class_for_uri(type_designator_value)
 
 
-            if target_cls is None:
-                target_cls = cls._class_for_uri(type_designator_value, use_model_uri=True)
+            if target_cls is None and isinstance(type_designator_value, str):
+                type_designator_prefix, separator, type_designator_suffix = type_designator_value.partition(":")
+                if separator:
+                    type_designator_namespace = _TYPE_DESIGNATOR_PREFIXES.get(type_designator_prefix)
+                    if type_designator_namespace is not None:
+                        target_cls = cls._class_for_uri(type_designator_namespace + type_designator_suffix)
 
 
             if target_cls is None:
                 raise ValueError(f"Wrong type designator value: class {cls.__name__} "
-                                 f"has no subclass with ['class_class_curie', 'class_class_uri', 'class_model_uri']='{kwargs[type_designator]}'")
+                                 f"has no subclass with ['class_class_curie', 'class_class_uri']='{kwargs[type_designator]}'")
             return super().__new__(target_cls,*args,**kwargs)
 
 
@@ -1831,13 +1968,17 @@ class NamedThing(Entity):
                 target_cls = cls._class_for_uri(type_designator_value)
 
 
-            if target_cls is None:
-                target_cls = cls._class_for_uri(type_designator_value, use_model_uri=True)
+            if target_cls is None and isinstance(type_designator_value, str):
+                type_designator_prefix, separator, type_designator_suffix = type_designator_value.partition(":")
+                if separator:
+                    type_designator_namespace = _TYPE_DESIGNATOR_PREFIXES.get(type_designator_prefix)
+                    if type_designator_namespace is not None:
+                        target_cls = cls._class_for_uri(type_designator_namespace + type_designator_suffix)
 
 
             if target_cls is None:
                 raise ValueError(f"Wrong type designator value: class {cls.__name__} "
-                                 f"has no subclass with ['class_class_curie', 'class_class_uri', 'class_model_uri']='{kwargs[type_designator]}'")
+                                 f"has no subclass with ['class_class_curie', 'class_class_uri']='{kwargs[type_designator]}'")
             return super().__new__(target_cls,*args,**kwargs)
 
 
@@ -7518,13 +7659,17 @@ class Association(Entity):
                 target_cls = cls._class_for_uri(type_designator_value)
 
 
-            if target_cls is None:
-                target_cls = cls._class_for_uri(type_designator_value, use_model_uri=True)
+            if target_cls is None and isinstance(type_designator_value, str):
+                type_designator_prefix, separator, type_designator_suffix = type_designator_value.partition(":")
+                if separator:
+                    type_designator_namespace = _TYPE_DESIGNATOR_PREFIXES.get(type_designator_prefix)
+                    if type_designator_namespace is not None:
+                        target_cls = cls._class_for_uri(type_designator_namespace + type_designator_suffix)
 
 
             if target_cls is None:
                 raise ValueError(f"Wrong type designator value: class {cls.__name__} "
-                                 f"has no subclass with ['class_class_curie', 'class_class_uri', 'class_model_uri']='{kwargs[type_designator]}'")
+                                 f"has no subclass with ['class_class_curie', 'class_class_uri']='{kwargs[type_designator]}'")
             return super().__new__(target_cls,*args,**kwargs)
 
 
