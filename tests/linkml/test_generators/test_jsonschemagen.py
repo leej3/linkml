@@ -807,11 +807,11 @@ classes:
     [
         (
             "alt:Bar",
-            ["alt:Bar", "https://canonical.example/Bar"],
+            ["alt:Bar", "also:Bar", "https://canonical.example/Bar"],
         ),
         (
             "https://canonical.example/Bar",
-            ["https://canonical.example/Bar", "alt:Bar"],
+            ["https://canonical.example/Bar", "alt:Bar", "also:Bar"],
         ),
     ],
 )
@@ -822,6 +822,7 @@ name: explicit_class_uri
 prefixes:
   model: https://example.org/model/
   alt: https://canonical.example/
+  also: https://canonical.example/
   linkml: https://w3id.org/linkml/
 imports:
   - linkml:types
@@ -842,6 +843,109 @@ classes:
     assert enum == expected
     assert "model:Bar" not in enum
     assert "https://example.org/model/Bar" not in enum
+
+
+def test_uriorcurie_constraints_validate_equivalent_declared_curies_strictly():
+    """Every declared CURIE for the class URI is accepted without admitting model-native aliases."""
+    schema = """
+id: https://example.org/model
+name: equivalent_declared_curies
+prefixes:
+  model: https://example.org/model/
+  alt: https://canonical.example/
+  also: https://canonical.example/
+  linkml: https://w3id.org/linkml/
+imports:
+  - linkml:types
+default_prefix: model
+slots:
+  schema_type:
+    range: uriorcurie
+    designates_type: true
+classes:
+  Bar:
+    class_uri: alt:Bar
+    slots:
+      - schema_type
+  Outside:
+    class_uri: alt:Outside
+    slots:
+      - schema_type
+"""
+    generated = json.loads(JsonSchemaGenerator(schema).serialize())
+    validator = jsonschema.Draft202012Validator(generated["$defs"]["Bar"])
+
+    for designator in (
+        "alt:Bar",
+        "also:Bar",
+        "https://canonical.example/Bar",
+    ):
+        assert validator.is_valid({"schema_type": designator})
+
+    for designator in (
+        "model:Bar",
+        "https://example.org/model/Bar",
+        "alt:Outside",
+        "also:Unknown",
+        "not a URI or CURIE",
+        "Bar",
+    ):
+        assert not validator.is_valid({"schema_type": designator})
+
+
+def test_multivalued_uriorcurie_designator_uses_contains():
+    """A multivalued designator must contain an equivalent class URI representation."""
+    schema = """
+id: https://example.org/types
+name: multivalued_type_designator
+prefixes:
+  tdu: https://example.org/types/
+  linkml: https://w3id.org/linkml/
+imports:
+  - linkml:types
+default_prefix: tdu
+slots:
+  schema_type:
+    range: uriorcurie
+    designates_type: true
+    multivalued: true
+classes:
+  Bar:
+    slots:
+      - schema_type
+  Outside:
+    slots:
+      - schema_type
+"""
+    generated = json.loads(JsonSchemaGenerator(schema).serialize())
+    bar_schema = generated["$defs"]["Bar"]
+    type_constraint = bar_schema["properties"]["schema_type"]
+    validator = jsonschema.Draft202012Validator(bar_schema)
+
+    assert "enum" not in type_constraint
+    assert type_constraint["contains"]["enum"] == [
+        "tdu:Bar",
+        "https://example.org/types/Bar",
+    ]
+
+    for designators in (
+        ["tdu:Bar"],
+        ["https://example.org/types/Bar"],
+        ["tdu:Unrelated", "https://example.org/types/Bar"],
+    ):
+        assert validator.is_valid({"schema_type": designators})
+
+    assert validator.is_valid({})
+    assert validator.is_valid({"schema_type": None})
+    for designators in (
+        [],
+        ["tdu:Unknown"],
+        ["https://example.org/types/Unknown"],
+        ["tdu:Outside"],
+        ["not a URI or CURIE"],
+    ):
+        assert not validator.is_valid({"schema_type": designators})
+    assert not validator.is_valid({"schema_type": "tdu:Bar"})
 
 
 def test_subproperty_of_formats_as_uri_for_uri_range():

@@ -23,10 +23,11 @@ def get_type_designator_constraint_values(
 ) -> list[str]:
     """Return strict values for constraining a type-designator slot.
 
-    A ``uriorcurie`` designator may use either the compact or expanded form of
-    the class URI. Other ranges retain their single representation. In
-    particular, this does not include the model-native URI when an explicit
-    ``class_uri`` identifies a different resource.
+    A ``uriorcurie`` designator may use the expanded class URI or any equivalent
+    CURIE whose prefix is declared by the schema or its imports. Other ranges
+    retain their single representation. In particular, this does not include
+    the model-native URI when an explicit ``class_uri`` identifies a different
+    resource.
     """
     values = [get_type_designator_value(sv, type_designator_slot, class_def)]
     slot_types = set(sv.type_ancestors(type_designator_slot.range))
@@ -34,9 +35,21 @@ def get_type_designator_constraint_values(
         return values
 
     canonical_uri = str(sv.get_uri(class_def, expand=True, native=False))
-    canonical_curie = sv.namespaces().curie_for(canonical_uri)
-    for value in (canonical_curie, canonical_uri):
-        if value is not None and value not in values:
+    namespaces = sv.namespaces()
+    declared_prefixes = {
+        str(prefix.prefix_prefix) for schema in sv.schema_map.values() for prefix in schema.prefixes.values()
+    }
+    equivalent_curies: list[str] = []
+    for prefix, namespace in namespaces.items():
+        namespace_uri = str(namespace)
+        if prefix not in declared_prefixes or not canonical_uri.startswith(namespace_uri):
+            continue
+        candidate = f"{prefix}:{canonical_uri.removeprefix(namespace_uri)}"
+        if str(namespaces.uri_for(candidate)) == canonical_uri:
+            equivalent_curies.append(candidate)
+
+    for value in (*equivalent_curies, canonical_uri):
+        if value not in values:
             values.append(value)
     return values
 

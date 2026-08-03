@@ -753,7 +753,11 @@ class JsonSchemaGenerator(Generator, LifecycleMixin):
         )
 
         if slot.designates_type:
-            prop["enum"] = get_type_designator_constraint_values(self.schemaview, slot, cls)
+            type_designator_values = get_type_designator_constraint_values(self.schemaview, slot, cls)
+            if prop.is_array:
+                prop.setdefault("contains", {}).update({"enum": type_designator_values})
+            else:
+                prop["enum"] = type_designator_values
 
     def generate(self) -> JsonSchema:
         self.schema = self.before_generate_schema(self.schema, self.schemaview)
