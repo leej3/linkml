@@ -1745,15 +1745,15 @@ class Entity(YAMLRoot):
             return super().__new__(cls,*args,**kwargs)
         else:
             type_designator_value = kwargs[type_designator]
-            target_cls = cls._class_for("class_class_curie", type_designator_value)
+            target_cls = cls._class_for_curie(type_designator_value)
 
 
             if target_cls is None:
-                target_cls = cls._class_for("class_class_uri", type_designator_value)
+                target_cls = cls._class_for_uri(type_designator_value)
 
 
             if target_cls is None:
-                target_cls = cls._class_for("class_model_uri", type_designator_value)
+                target_cls = cls._class_for_uri(type_designator_value, use_model_uri=True)
 
 
             if target_cls is None:
@@ -1824,15 +1824,15 @@ class NamedThing(Entity):
             return super().__new__(cls,*args,**kwargs)
         else:
             type_designator_value = kwargs[type_designator]
-            target_cls = cls._class_for("class_class_curie", type_designator_value)
+            target_cls = cls._class_for_curie(type_designator_value)
 
 
             if target_cls is None:
-                target_cls = cls._class_for("class_class_uri", type_designator_value)
+                target_cls = cls._class_for_uri(type_designator_value)
 
 
             if target_cls is None:
-                target_cls = cls._class_for("class_model_uri", type_designator_value)
+                target_cls = cls._class_for_uri(type_designator_value, use_model_uri=True)
 
 
             if target_cls is None:
@@ -7511,15 +7511,15 @@ class Association(Entity):
             return super().__new__(cls,*args,**kwargs)
         else:
             type_designator_value = kwargs[type_designator]
-            target_cls = cls._class_for("class_class_curie", type_designator_value)
+            target_cls = cls._class_for_curie(type_designator_value)
 
 
             if target_cls is None:
-                target_cls = cls._class_for("class_class_uri", type_designator_value)
+                target_cls = cls._class_for_uri(type_designator_value)
 
 
             if target_cls is None:
-                target_cls = cls._class_for("class_model_uri", type_designator_value)
+                target_cls = cls._class_for_uri(type_designator_value, use_model_uri=True)
 
 
             if target_cls is None:
