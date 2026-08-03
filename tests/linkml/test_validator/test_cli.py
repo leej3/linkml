@@ -11,6 +11,43 @@ VALID_PERSON_1 = {"id": "id:1", "name": "John Doe", "age": 35}
 VALID_PERSON_2 = {"id": "id:2", "name": "Jane Smith", "age": 25, "telephone": "555-555-5550"}
 PERSONINFO_SCHEMA = str(Path(__file__).parent / "input/personinfo.yaml")
 
+URIORCURIE_TYPE_DESIGNATOR_SCHEMA = """
+id: https://example.org/td-as-uriorcurie
+name: td-as-uriorcurie
+prefixes:
+  linkml: https://w3id.org/linkml/
+  tdu: https://example.org/td-as-uriorcurie/
+imports:
+  - linkml:types
+default_prefix: tdu
+default_range: string
+slots:
+  type:
+    designates_type: true
+    range: uriorcurie
+  name:
+classes:
+  Root:
+    tree_root: true
+    attributes:
+      foos:
+        range: Foo
+        multivalued: true
+  Foo:
+    slots:
+      - type
+      - name
+  Bar:
+    is_a: Foo
+    attributes:
+      length:
+        range: integer
+  Outside:
+    slots:
+      - type
+      - name
+"""
+
 
 @pytest.fixture
 def cli_runner():
@@ -71,6 +108,85 @@ def test_valid_json_file_list(cli_runner, json_data_file):
     assert result.exception is None
     assert "No issues found" in result.output
     assert result.exit_code == 0
+
+
+@pytest.mark.parametrize(
+    "type_designator",
+    [
+        "tdu:Foo",
+        "https://example.org/td-as-uriorcurie/Foo",
+        "tdu:Bar",
+        "https://example.org/td-as-uriorcurie/Bar",
+    ],
+)
+def test_uriorcurie_type_designator_accepts_curie_and_uri(tmp_path, cli_runner, json_data_file, type_designator):
+    """Regression test for https://github.com/linkml/linkml/issues/3697."""
+    schema_path = tmp_path / "schema.yaml"
+    schema_path.write_text(URIORCURIE_TYPE_DESIGNATOR_SCHEMA)
+    foo = {"type": type_designator, "name": "example"}
+    if type_designator.endswith("Bar"):
+        foo["length"] = 123
+    data_path = json_data_file({"foos": [foo]})
+
+    result = cli_runner.invoke(cli, ["-s", str(schema_path), data_path])
+
+    assert result.exception is None
+    assert "No issues found" in result.output
+    assert result.exit_code == 0
+
+
+@pytest.mark.parametrize(
+    "foo",
+    [
+        {"type": "tdu:Unknown", "name": "unknown"},
+        {"type": "https://example.org/td-as-uriorcurie/Unknown", "name": "unknown"},
+        {"type": "not a URI or CURIE", "name": "malformed"},
+        {"type": "tdu:Outside", "name": "outside"},
+    ],
+)
+def test_uriorcurie_type_designator_rejects_invalid_classes(tmp_path, cli_runner, json_data_file, foo):
+    schema_path = tmp_path / "schema.yaml"
+    schema_path.write_text(URIORCURIE_TYPE_DESIGNATOR_SCHEMA)
+    data_path = json_data_file({"foos": [foo]})
+
+    result = cli_runner.invoke(cli, ["-s", str(schema_path), data_path])
+
+    assert "[ERROR]" in result.output
+    assert result.exit_code == 1
+
+
+def test_uriorcurie_type_designator_preserves_omitted_fallback(tmp_path, cli_runner, json_data_file):
+    schema_path = tmp_path / "schema.yaml"
+    schema_path.write_text(URIORCURIE_TYPE_DESIGNATOR_SCHEMA)
+    data_path = json_data_file({"foos": [{"name": "base"}]})
+
+    result = cli_runner.invoke(cli, ["-s", str(schema_path), data_path])
+
+    assert result.exception is None
+    assert "No issues found" in result.output
+    assert result.exit_code == 0
+
+
+@pytest.mark.parametrize(
+    ("slot_range", "accepted", "rejected"),
+    [
+        ("uri", "https://example.org/td-as-uriorcurie/Foo", "tdu:Foo"),
+        ("curie", "tdu:Foo", "https://example.org/td-as-uriorcurie/Foo"),
+    ],
+)
+def test_uri_and_curie_type_designators_remain_strict(
+    tmp_path, cli_runner, json_data_file, slot_range, accepted, rejected
+):
+    schema_path = tmp_path / "schema.yaml"
+    schema_path.write_text(URIORCURIE_TYPE_DESIGNATOR_SCHEMA.replace("range: uriorcurie", f"range: {slot_range}"))
+
+    accepted_path = json_data_file({"foos": [{"type": accepted, "name": "accepted"}]}, "accepted.json")
+    accepted_result = cli_runner.invoke(cli, ["-s", str(schema_path), accepted_path])
+    assert accepted_result.exit_code == 0
+
+    rejected_path = json_data_file({"foos": [{"type": rejected, "name": "rejected"}]}, "rejected.json")
+    rejected_result = cli_runner.invoke(cli, ["-s", str(schema_path), rejected_path])
+    assert rejected_result.exit_code == 1
 
 
 def test_no_files_provided(cli_runner):

@@ -11,7 +11,7 @@ from linkml._version import __version__
 from linkml.generators.common import build
 from linkml.generators.common.lifecycle import LifecycleMixin
 from linkml.generators.common.subproperty import get_subproperty_values
-from linkml.generators.common.type_designators import get_type_designator_value
+from linkml.generators.common.type_designators import get_type_designator_constraint_values
 from linkml.utils.generator import Generator, shared_arguments
 from linkml.utils.helpers import get_range_associated_slots
 from linkml_runtime.linkml_model.meta import (
@@ -753,8 +753,7 @@ class JsonSchemaGenerator(Generator, LifecycleMixin):
         )
 
         if slot.designates_type:
-            type_value = get_type_designator_value(self.schemaview, slot, cls)
-            prop["enum"] = [type_value]
+            prop["enum"] = get_type_designator_constraint_values(self.schemaview, slot, cls)
 
     def generate(self) -> JsonSchema:
         self.schema = self.before_generate_schema(self.schema, self.schemaview)

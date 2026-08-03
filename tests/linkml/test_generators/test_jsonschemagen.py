@@ -755,6 +755,95 @@ classes:
     assert predicate_schema["enum"] == ["ex:causes", "ex:related_to", "ex:treats"]
 
 
+@pytest.mark.parametrize(
+    ("slot_range", "expected"),
+    [
+        ("string", ["Bar"]),
+        ("uri", ["https://example.org/types/Bar"]),
+        ("curie", ["tdu:Bar"]),
+        ("uriorcurie", ["tdu:Bar", "https://example.org/types/Bar"]),
+        ("custom_uri", ["https://example.org/types/Bar"]),
+        ("custom_curie", ["tdu:Bar"]),
+        (
+            "custom_uriorcurie",
+            ["tdu:Bar", "https://example.org/types/Bar"],
+        ),
+    ],
+)
+def test_type_designator_constraints_follow_range(slot_range, expected):
+    """Only uriorcurie accepts both forms of the same class URI."""
+    schema = f"""
+id: https://example.org/types
+name: type_designator_constraints
+prefixes:
+  tdu: https://example.org/types/
+  linkml: https://w3id.org/linkml/
+imports:
+  - linkml:types
+default_prefix: tdu
+types:
+  custom_uri:
+    typeof: uri
+  custom_curie:
+    typeof: curie
+  custom_uriorcurie:
+    typeof: uriorcurie
+slots:
+  schema_type:
+    range: {slot_range}
+    designates_type: true
+classes:
+  Bar:
+    slots:
+      - schema_type
+"""
+    generated = json.loads(JsonSchemaGenerator(schema).serialize())
+
+    assert generated["$defs"]["Bar"]["properties"]["schema_type"]["enum"] == expected
+
+
+@pytest.mark.parametrize(
+    ("class_uri", "expected"),
+    [
+        (
+            "alt:Bar",
+            ["alt:Bar", "https://canonical.example/Bar"],
+        ),
+        (
+            "https://canonical.example/Bar",
+            ["https://canonical.example/Bar", "alt:Bar"],
+        ),
+    ],
+)
+def test_uriorcurie_constraints_use_only_declared_class_uri(class_uri, expected):
+    schema = f"""
+id: https://example.org/model
+name: explicit_class_uri
+prefixes:
+  model: https://example.org/model/
+  alt: https://canonical.example/
+  linkml: https://w3id.org/linkml/
+imports:
+  - linkml:types
+default_prefix: model
+slots:
+  schema_type:
+    range: uriorcurie
+    designates_type: true
+classes:
+  Bar:
+    class_uri: {class_uri}
+    slots:
+      - schema_type
+"""
+    generated = json.loads(JsonSchemaGenerator(schema).serialize())
+    enum = generated["$defs"]["Bar"]["properties"]["schema_type"]["enum"]
+
+    assert enum == expected
+    assert "model:Bar" not in enum
+    assert "https://example.org/model/Bar" not in enum
+
+
 def test_subproperty_of_formats_as_uri_for_uri_range():
     """Test that subproperty_of values are formatted as full URIs for uri range."""
     schema = """
