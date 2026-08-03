@@ -892,6 +892,14 @@ version = {'"' + self.schema.version + '"' if self.schema.version else None}
                     lookup_by_props = ["class_class_curie", "class_class_uri", "class_model_uri"]
                 else:
                     raise ValueError(f"Unsupported type designator range: {slot.range}")
+                if slot_range == "uriorcurie":
+                    lookup_calls = [
+                        "cls._class_for_curie(type_designator_value)",
+                        "cls._class_for_uri(type_designator_value)",
+                        "cls._class_for_uri(type_designator_value, use_model_uri=True)",
+                    ]
+                else:
+                    lookup_calls = [f'cls._class_for("{prop}", type_designator_value)' for prop in lookup_by_props]
                 rlines.append(
                     f"""
         type_designator = "{aliased_slot_name}"
@@ -899,14 +907,14 @@ version = {'"' + self.schema.version + '"' if self.schema.version else None}
             return super().__new__(cls,*args,**kwargs)
         else:
             type_designator_value = {td_val_expression}
-            target_cls = cls._class_for("{lookup_by_props[0]}", type_designator_value)
+            target_cls = {lookup_calls[0]}
 """
                 )
-                for prop in lookup_by_props[1:]:
+                for lookup in lookup_calls[1:]:
                     rlines.append(
                         f"""
             if target_cls is None:
-                target_cls = cls._class_for("{prop}", type_designator_value)
+                target_cls = {lookup}
 """
                     )
                 rlines.append(
